@@ -15,11 +15,9 @@ Token lifecycle → `marketplace-dev-user-authenticated-authorization` (4031). L
 
 ## ⚠️ NEVER run the mutation gate by hand
 
-`yarn test:mutation` is **hook-only** — only `pre-push` calls it, never to check one file, never to
-confirm a survivor fixed, and never `stryker` directly. To reproduce a survivor, apply the mutant by hand
+`yarn test:mutation` is **CI-only** — only `.github/workflows/gates.yml` runs it, never to check one file, never
+to confirm a survivor fixed, and never `stryker` directly. To reproduce a survivor, apply the mutant by hand
 in the source and run `yarn test` (seconds). Why, and the exact bypass rules: [`REPO.md`](./REPO.md).
-⚠️ Since ADR-055 the script has a second caller, `.github/workflows/gates.yml`, which runs it on
-every pull request — two callers, both automated, and a hand is neither.
 
 ## Traps
 
@@ -45,7 +43,7 @@ at the first space with no error; double quotes would also expand `\n`/`\r` esca
 
 ⚠️ **`osv-scanner.toml` ignores `GHSA-vfj7-8cjw-p6xm` (braces) until 2027-01-15, under ADR-057.** No patched
 `braces` exists and it is reachable only through devDependencies. The entry expires on purpose: after that
-date the Scorecard Vulnerabilities check and the pre-push floor gate fail again, and that failure is the
+date the Scorecard Vulnerabilities check and the `scorecard-floor` CI job fail again, and that failure is the
 review. Delete the entry as soon as a patched `braces` exists.
 
 ## Not a rename of the ShopOwner service
@@ -60,12 +58,13 @@ None of the four is an omission to "correct" back. Full comparison: [`REPO.md`](
 - Merged → delete branch: `git branch -d <slug>`. `-d` only. `-D` never.
 - **Push-on-request:** no `git push` unless the user asked for it in that message.
 - **Never lower a coverage or mutation threshold, and never remove a gate.** Threshold miss → write the
-  missing test. Bypasses (`SKIP_QODANA=1`, `--no-verify`) are gate removals: use only when the user says so.
+  missing test. Bypasses (`--no-verify`) are gate removals: use only when the user says so.
 - Two spaces, not tabs (ADR-058). Prettier owns indentation (`useTabs: false`, `tabWidth: 2`); eslint's `indent` rule is off.
 - English only — identifiers, comments, fixtures. No exception.
 - Domain query/mutation → **resource** svc. Token lifecycle → **authorization** svc.
 
 ## Gates
 
-commit → secret guard, lint, types, coverage, Qodana. push → same + semgrep (SAST) + trivy (dependency
-advisories) + mutation. All blocking. Why: [`REPO.md`](./REPO.md).
+commit → main-branch and secret guards, eslint + prettier on the staged files, `yarn typecheck`. push →
+`yarn typecheck`. CI (`gates.yml`) → semgrep, trivy, lint, types, coverage, mutation; Qodana on a `v*` tag. Why:
+[`REPO.md`](./REPO.md).
