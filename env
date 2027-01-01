@@ -92,9 +92,7 @@ MONGO_TEST_PWDDBRW=
 
 MONGO_TEST_DB=dbMarketplaceTestUserRes
 
-
 NODE_ENV=development
-
 
 # ⚠️ Shorter than marketplace-dev-authenticated-resource's template, and every omission is deliberate —
 # this file is the only place the intended variable set is written down, so a leftover here reads as a
@@ -127,10 +125,3 @@ NODE_ENV=development
 # Optional: an empty or missing DSN leaves the Sentry SDK inert and the service still boots.
 # Deliberately absent from REQUIRED_ENV_VARS in src/index.mts — do not add it back.
 DSN="https://xxxxxxxxxxxxxx@bugsink.lan/1"
-
-# ── Qodana Ultimate Plus ──────────────────────────────────────────────────────
-# Project token from https://qodana.cloud (project settings → token). One token per
-# Cloud project: sharing one across services uploads every scan into the same project.
-# Required by ./qodana.sh to run the paid `jetbrains/qodana-js:2026.2` linter and to
-# enable coverage / license-audit / taint inspections.
-QODANA_TOKEN=
